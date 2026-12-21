@@ -1,0 +1,94 @@
+<div class="wrap">
+
+  <header>
+    <div class="hdr-title">
+      <h1>Simulador CNN — Andares del hexápodo</h1>
+      <div class="sub">Herramienta de Diseño y Verificación de Patrones de Marcha - Simulación de Red Neuronal Celular (PIC18F2550)</div>
+    </div>
+    <div class="toolbar">
+      <button data-preset="normal" class="preset-btn">Marcha Normal</button>
+      <button data-preset="una_falla" class="preset-btn">Una Falla (R3)</button>
+      <button data-preset="dos_fallas" class="preset-btn">Dos Fallas (L1 y R2)</button>
+      <button id="btnCargar">Cargar Preset</button>
+      <button id="btnImport">Importar JSON</button>
+      <button id="btnExport">Exportar JSON</button>
+      <button id="btnPng">Guardar Gráfica PNG</button>
+      <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+    </div>
+    <div class="hdr-status"><span class="dot" id="statusDot"></span><span id="statusText">Simulación Activa (10 ms/paso)</span></div>
+  </header>
+
+  <div class="cols">
+
+    <!-- ============ LEFT ============ -->
+    <div>
+      <div class="panel">
+        <h2>Ecuaciones Canónicas CNN</h2>
+        <div class="eq">
+          <b>d</b>x<sub>1,i</sub>/<b>d</b>t = <span class="n">syn<sub>i</sub></span> − x<sub>1,i</sub> + y<sub>1,i</sub>·(1+μ) + i<sub>1</sub> − y<sub>2,i</sub>·s<br>
+          <b>d</b>x<sub>2,i</sub>/<b>d</b>t = −x<sub>2,i</sub> + y<sub>2,i</sub>·(1+μ) + i<sub>2</sub> + y<sub>1,i</sub>·s<br>
+          y<sub>1,i</sub> = ½·(|x<sub>1,i</sub>+1| − |x<sub>1,i</sub>−1|)<br>
+          y<sub>2,i</sub> = ½·(|x<sub>2,i</sub>+1| − |x<sub>2,i</sub>−1|)<br>
+          <span class="n">syn<sub>k</sub></span> = <span class="k">Σ</span><sub>i=0..5</sub> ( T[i][2k]·y<sub>1,i</sub> + T[i][2k+1]·y<sub>2,i</sub> )<br>
+          duty<sub>prox,i</sub> = 87 + dir<sub>i</sub>·20·y<sub>1,i</sub> &nbsp;(dir = +1 R, −1 L)<br>
+          duty<sub>dist,i</sub> = 87 − 20·y<sub>2,i</sub><br>
+          <b>Criterio AIRE:</b> y<sub>1,i</sub> &gt; Umbral (0.2)
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Parámetros del Firmware</h2>
+        <div id="sliders"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Controles de Simulación</h2>
+        <div class="ctrl-grid">
+          <button id="btnPlay">▶ Reproducir</button>
+          <button id="btnPause">❚❚ Pausa</button>
+          <button id="btnStep">▶❘ Paso a paso</button>
+          <button id="btnReset">↺ Reiniciar</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="chkInvert"> Invertir colores (negro = piso)</label>
+      </div>
+    </div>
+
+    <!-- ============ CENTER ============ -->
+    <div>
+      <div class="panel" style="margin-bottom:8px;">
+        <h2>Editor de Patrón de Marcha y Ondas de Activación CNN (y<sub>1</sub>(t) por Pata)</h2>
+        <div class="legend">
+          <span class="sw"><span class="box" style="background:#000;border:1px solid #333;"></span> Patrón Editado (Negro: AIRE / Blanco: PISO)</span>
+          <span class="sw"><span class="box" style="background:var(--embers);"></span> Onda CNN y₁(t) (Embers)</span>
+          <span class="sw"><span class="box" style="background:transparent;border:1px dashed #9AC7E8;width:14px;"></span> Umbral (+0.2)</span>
+          <span class="sw"><span class="box" style="background:var(--posy);"></span> Discrepancia / Error (POSY)</span>
+        </div>
+      </div>
+      <canvas id="main"></canvas>
+    </div>
+
+    <!-- ============ RIGHT ============ -->
+    <div>
+      <div class="panel">
+        <h2>Optimización de Pesos <span class="tag">(Algoritmos CNN)</span></h2>
+        <div class="tabs">
+          <button id="tabGA" class="active">Algoritmo Genético</button>
+          <button id="tabGD">Descenso por Gradiente</button>
+        </div>
+        <button id="btnOpt" class="btn-primary" style="width:100%;">⚡ Optimizar Pesos</button>
+        <div style="margin-top:10px;">
+          <div class="metric"><span class="l">Generación / Iteración</span><span class="v" id="mIter">— / —</span></div>
+          <div class="metric"><span class="l">Error MSE</span><span class="v" id="mMse">—</span></div>
+          <div class="metric"><span class="l">Coincidencia (Match)</span><span class="v" id="mMatch">—</span></div>
+        </div>
+        <canvas id="conv"></canvas>
+      </div>
+
+      <div class="panel">
+        <h2>Matriz de Pesos Sinápticos T <span class="tag">(6×12 = 72 pesos)</span></h2>
+        <div class="mx" id="matrix"></div>
+      </div>
+    </div>
+
+  </div>
+</div>

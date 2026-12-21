@@ -1,0 +1,19 @@
+{
+  "name": "fault_tolerant_hexpod",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Simulador CNN - Andares del hexápodo (refactor modular Vite + ofuscación)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test ./tests/cnn.test.js ./tests/gait.test.js ./tests/io.test.js ./tests/optimizers.test.js"
+  },
+  "devDependencies": {
+    "vite": "^5.4.21",
+    "javascript-obfuscator": "^4.1.1",
+    "vite-plugin-javascript-obfuscator": "^3.1.0",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}
